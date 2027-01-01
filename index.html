@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A lotus for Pratibha</title>
+<meta name="claude:search" content="An animated lotus that blooms on a moonlit pond for Pratibha. Paper lanterns rise carrying “I love you” in many languages, and tapping one shows it large.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#0c2b3a;color:#fff4de;font-family:Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+h1{position:relative;font-weight:400;font-style:italic;font-size:clamp(1.7rem,8vw,3rem);margin:6vh 16px 0;pointer-events:none}
+#msg{position:relative;min-height:4.5em;padding:8px 20px;font-size:1.25rem;pointer-events:none}
+#msg small{display:block;font-size:.85rem;opacity:.7}
+</style></head><body>
+<canvas id="c" aria-label="Lotus blooming on a pond. Tap a lantern to read it."></canvas>
+<h1>I love you, Pratibha</h1>
+<div id="msg" aria-live="polite">Tap a lantern</div>
+<script>
+const L=`English|I love you
+Hindi|मैं तुमसे प्यार करता हूँ|प्रतिभा
+Marathi|माझं तुझ्यावर प्रेम आहे|प्रतिभा
+Bengali|আমি তোমাকে ভালোবাসি|প্রতিভা
+Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ|ਪ੍ਰਤਿਭਾ
+Gujarati|હું તને પ્રેમ કરું છું|પ્રતિભા
+Tamil|நான் உன்னை காதலிக்கிறேன்|பிரதிபா
+Telugu|నేను నిన్ను ప్రేమిస్తున్నాను|ప్రతిభ
+Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ|ಪ್ರತಿಭಾ
+Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു|പ്രതിഭ
+Urdu|میں تم سے محبت کرتا ہوں|پرتبھا
+Nepali|म तिमीलाई माया गर्छु|प्रतिभा
+French|Je t’aime
+Spanish|Te quiero
+Italian|Ti amo
+Portuguese|Eu te amo
+German|Ich liebe dich
+Dutch|Ik hou van je
+Swedish|Jag älskar dig
+Norwegian|Jeg elsker deg
+Danish|Jeg elsker dig
+Icelandic|Ég elska þig
+Finnish|Rakastan sinua
+Estonian|Ma armastan sind
+Latvian|Es tevi mīlu
+Lithuanian|Aš tave myliu
+Polish|Kocham cię
+Czech|Miluji tě
+Slovak|Ľúbim ťa
+Slovenian|Ljubim te
+Croatian|Volim te
+Bulgarian|Обичам те
+Russian|Я люблю тебя
+Ukrainian|Я тебе кохаю
+Greek|Σ’ αγαπώ
+Albanian|Të dua
+Romanian|Te iubesc
+Hungarian|Szeretlek
+Turkish|Seni seviyorum
+Azerbaijani|Mən səni sevirəm
+Armenian|Ես քեզ սիրում եմ
+Georgian|მე შენ მიყვარხარ
+Arabic|أحبك
+Persian|دوستت دارم
+Hebrew|אני אוהב אותך
+Chinese|我爱你
+Japanese|愛してる
+Korean|사랑해
+Thai|ฉันรักคุณ
+Vietnamese|Anh yêu em
+Indonesian|Aku cinta kamu
+Malay|Saya cintakan awak
+Filipino|Mahal kita
+Swahili|Nakupenda
+Zulu|Ngiyakuthanda
+Xhosa|Ndiyakuthanda
+Afrikaans|Ek is lief vir jou
+Irish|Is breá liom thú
+Welsh|Rwy’n dy garu di
+Basque|Maite zaitut
+Catalan|T’estimo
+Galician|Quérote
+Latin|Te amo
+Esperanto|Mi amas vin
+Hawaiian|Aloha wau iā ʻoe`.split('\n').map(s=>{const[l,t,n]=s.split('|');return{l,t:t+', '+(n||'Pratibha')}});
+const c=document.getElementById('c'),x=c.getContext('2d'),msg=document.getElementById('msg');
+let W,H,next=0,lan=[];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function make(y){const i=next++%L.length;return{i,x:.08+Math.random()*.84,y,s:.018+Math.random()*.012,p:Math.random()*7}}
+for(let k=0;k<7;k++)lan.push(make(.35+k*.09));
+function petal(cx,cy,a,len,w,c1,c2){x.save();x.translate(cx,cy);x.rotate(a);
+const g=x.createLinearGradient(0,0,0,-len);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;
+x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-w,-len*.25,-w*.8,-len*.75,0,-len);x.bezierCurveTo(w*.8,-len*.75,w,-len*.25,0,0);
+x.fill();x.strokeStyle='#ffe3b577';x.stroke();x.restore()}
+let last=0,start;
+function draw(ms){start??=ms;const dt=Math.min((ms-last)/1000,.05);last=ms;const t=ms/1000;
+const open=still?1:1-Math.pow(1-Math.min((ms-start)/7000,1),3);
+const wy=H*.7,r=Math.min(W*.22,H*.15);
+let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c2b3a');g.addColorStop(.7,'#2b6670');g.addColorStop(.701,'#123e4c');g.addColorStop(1,'#061a25');
+x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle='#fff1c9';x.beginPath();x.arc(W*.82,H*.27,r*.28,0,7);x.fill();
+x.strokeStyle='#bfe8df33';
+for(let k=0;k<7;k++){const p=((still?0:t*.12)+k/7)%1;x.globalAlpha=1-p;x.beginPath();x.ellipse(W/2,wy+8,r+p*W*.6,(r+p*W*.6)*.18,0,0,7);x.stroke()}
+x.globalAlpha=1;x.fillStyle='#3f8f69';
+for(const[dx,s]of[[-1.5,.8],[1.4,1],[-.5,.6]]){x.beginPath();x.ellipse(W/2+dx*r,wy+r*.3,r*s,r*s*.22,0,.35,6.1);x.lineTo(W/2+dx*r,wy+r*.3);x.fill()}
+for(const[n,spread,len,c1,c2]of[[7,1.5,1.45,'#b84a62','#ffb09a'],[6,1.15,1.25,'#d4606a','#ffd0ae'],[5,.75,1,'#ee8a6c','#fff0c8']])
+ for(let k=0;k<n;k++){const j=k%2?n-1-(k>>1):k>>1;const a=(j/(n-1)*2-1)*spread*(.12+.88*open);petal(W/2,wy,a,r*len,r*.42,c1,c2)}
+x.textAlign='center';
+for(const o of lan){if(!still)o.y-=o.s*dt*2;if(o.y<.22)Object.assign(o,make(.92));
+ const px=o.x*W+Math.sin(t*.7+o.p)*10,py=o.y*H;o.px=px;o.py=py;
+ x.shadowColor='#ffb347';x.shadowBlur=22;x.fillStyle='#ffc56b';x.beginPath();x.roundRect?x.roundRect(px-11,py-14,22,28,8):x.rect(px-11,py-14,22,28);x.fill();x.shadowBlur=0;
+ x.fillStyle='#fff4de';x.font='14px Georgia,serif';x.fillText(L[o.i].l,px,py+30)}
+requestAnimationFrame(draw)}
+c.addEventListener('pointerdown',e=>{const o=lan.find(o=>Math.hypot(o.px-e.clientX,o.py-e.clientY)<36);if(!o)return;
+ msg.textContent=L[o.i].t;msg.dir='auto';const s=document.createElement('small');s.textContent=L[o.i].l;msg.append(s)});
+requestAnimationFrame(draw);
+</script></body></html>
